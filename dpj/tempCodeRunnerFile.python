@@ -1,0 +1,85 @@
+from collections import deque
+
+graph = {
+    'Moscow': ['Banglodos', 'Blotongan'],
+    'Banglodos': ['Moscow'],
+    'Molong': ['Blotongan', 'Kampus Dipo'],
+    'Kampus Dipo': ['Molong', 'Solotaga'],
+    'Blotongan': ['Moscow', 'Molong', 'New York', 'Solotaga', 'Birmingham'],
+    'Birmingham': ['Blotongan', 'Nganjuk'],
+    'Nganjuk': ['Birmingham'],
+    'New York': ['Blotongan', 'Medan'],
+    'Solotaga': ['Blotongan', 'Medan', 'Kampus Dipo'],
+    'Medan': ['New York', 'Solotaga', 'Casablanca'],
+    'Casablanca': ['Medan', 'Djakarta', 'Manchester'],
+    'Djakarta': ['Casablanca', 'Panti Jompo'],
+    'Panti Jompo': ['Djakarta'],
+    'Manchester': ['Casablanca']
+}
+
+#BFS
+def bfs(start, end, index):
+    visited = []
+    queue = deque([start])
+    print(f"{index}. Otw dari {start} ke {end}")
+
+    while queue:
+        node = queue.popleft()
+        if node not in visited:
+            print(f"Visit {node}")
+            visited.append(node)
+            if node == end:
+                print(f"Visit {end} <- Destinasi")
+                print("=========================")
+       
+                return
+            for neighbor in graph[node]:
+                if neighbor not in visited:
+                    queue.append(neighbor)
+
+    print("=========================")
+    print("Tujuan tidak ditemukan :(\n")
+
+
+#NFS
+def dfs(start, end, index):
+    visited = []
+    stack = [start]
+    print(f"{index}. Otw dari {start} ke {end}")
+
+    while stack:
+        node = stack.pop()
+        if node not in visited:
+            print(f"Visit {node}")
+            visited.append(node)
+            if node == end:
+                print(f"Visit {end} <- Destinasi")
+                print("=========================")
+
+                return
+            for neighbor in reversed(graph[node]):
+                if neighbor not in visited:
+                    stack.append(neighbor)
+
+    print("=========================")
+    print("Tujuan tidak ditemukan :(\n")
+
+if __name__ == "__main__":
+    pairs = [
+        ('Panti Jompo', 'Nganjuk'),
+        ('Kampus Dipo', 'Manchester'),
+        ('Solotaga', 'Birmingham'),
+        ('Casablanca', 'Moscow'),
+        ('Medan', 'Manchester'),
+        ('Panti Jompo', 'Moscow'),
+        ('Casablanca', 'Banglodos'),
+        ('Medan', 'Nganjuk')
+    ]
+
+    print("[BFS]")
+    for i, (start, end) in enumerate(pairs, 1):
+        bfs(start, end, i)
+
+    print("[DFS]")
+    for i, (start, end) in enumerate(pairs, 1):
+        dfs(start, end, i)

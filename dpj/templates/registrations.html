@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>VLAN Registration – Data Pendaftaran</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+      body {
+        background: #020617;
+        color: #e2e8f0;
+      }
+      .card {
+        background: #0f172a;
+        border: 1px solid #1f2937;
+        box-shadow: 0 10px 40px rgba(15, 23, 42, 0.8);
+      }
+      .badge-vlan {
+        background: #0284c7;
+      }
+      .form-control,
+      .form-select {
+        background-color: #020617;
+        border-color: #1f2937;
+        color: #e5e7eb;
+      }
+
+      .card,
+      .card * {
+        color: #ffffff !important;
+      }
+
+      .modal-title {
+        text-align: center;
+        font-weight: 700;
+        color: #ffffff; /* warna biasa */
+      }
+
+      .modal-content {
+        background: linear-gradient(145deg, #0f172a, #1e293b);
+        border: 1px solid #38bdf8;
+        box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);
+        border-radius: 12px;
+        color: #ffffff;
+      }
+
+      .modal-header {
+        border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 12px 12px 0 0;
+      }
+
+      .modal-title {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      .modal-footer {
+        border-top: 1px solid rgba(56, 189, 248, 0.3);
+      }
+
+      .modal-content .btn-primary {
+        background: #0284c7;
+        border-color: #0284c7;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: 0.25s;
+      }
+
+      .modal-content .btn-primary:hover {
+        background: #38bdf8;
+        border-color: #38bdf8;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+      }
+
+      .modal-content .btn-outline-secondary {
+        color: #cbd5e1;
+        border-color: #475569;
+        border-radius: 8px;
+      }
+
+      .modal-content .btn-outline-secondary:hover {
+        color: #ffffff;
+        background: #475569;
+        border-color: #64748b;
+      }
+
+      .modal-content .form-control {
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: #ffffff;
+      }
+
+      .modal-content .form-control:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.4);
+      }
+
+      .modal-content .form-label {
+        font-weight: 600;
+        color: #e2e8f0 !important;
+      }
+    </style>
+  </head>
+  <body class="py-4">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="mb-1">VLAN Registration – Cisco Sandbox</h1>
+          <p class="text-secondary mb-0">Backend: Python + Flask + Netmiko</p>
+        </div>
+        <div>
+          <!-- tombol untuk balik ke halaman form -->
+          <a href="/" class="btn btn-primary"> + Daftarkan VLAN Baru </a>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="mb-0">Data Pendaftaran (Nama &amp; NIM)</h5>
+              <button id="refreshBtn" class="btn btn-outline-light btn-sm">Refresh</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-dark table-striped align-middle small" id="regTable">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>NIM</th>
+                    <th>VLAN</th>
+                    <th>Dibuat</th>
+                    <th>Expired</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+            <div id="tableMsg" class="small mt-2 text-secondary"></div>
+          </div>
+
+          <div class="card p-3 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="mb-0">Lihat VLAN langsung dari Cisco</h6>
+              <button id="btnShowDeviceVlans" class="btn btn-outline-info btn-sm">Show VLAN from Device</button>
+            </div>
+            <pre id="deviceVlans" class="small mb-0" style="max-height: 220px; overflow: auto"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT (sama seperti punyamu) -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form id="editForm">
+            <div class="modal-header">
+              <h5 class="modal-title">Edit Data Pendaftaran VLAN</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" id="edit-id" />
+
+              <div class="mb-2">
+                <label class="form-label">Nama</label>
+                <input type="text" class="form-control" id="edit-name" required />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">NIM</label>
+                <input type="text" class="form-control" id="edit-nim" required />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">VLAN Name</label>
+                <input type="text" class="form-control" id="edit-vlan-name" required />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">TTL (menit)</label>
+                <input type="number" class="form-control" id="edit-ttl" min="1" />
+                <div class="form-text text-secondary">Kosongkan jika tidak ingin mengubah TTL.</div>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      const API_BASE = '/api';
+      let currentRegistrations = [];
+      let editModal;
+
+      document.addEventListener('DOMContentLoaded', () => {
+        editModal = new bootstrap.Modal(document.getElementById('editModal'));
+
+        document.getElementById('refreshBtn').addEventListener('click', fetchRegistrations);
+        document.getElementById('btnShowDeviceVlans').addEventListener('click', showDeviceVlans);
+        document.getElementById('editForm').addEventListener('submit', handleEditSubmit);
+
+        fetchRegistrations();
+      });
+
+      async function fetchRegistrations() {
+        const tableBody = document.querySelector('#regTable tbody');
+        tableBody.innerHTML = "<tr><td colspan='6'>Loading...</td></tr>";
+        document.getElementById('tableMsg').textContent = '';
+
+        try {
+          const res = await fetch(`${API_BASE}/registrations`);
+          const data = await res.json();
+
+          if (!res.ok) {
+            tableBody.innerHTML = "<tr><td colspan='6'>Error load data</td></tr>";
+            return;
+          }
+
+          currentRegistrations = data.items || [];
+
+          if (data.total === 0) {
+            tableBody.innerHTML = "<tr><td colspan='6'>Belum ada pendaftaran.</td></tr>";
+            return;
+          }
+
+          tableBody.innerHTML = '';
+          currentRegistrations.forEach((item) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.nim}</td>
+            <td>
+              <span class="badge badge-vlan">VLAN ${item.vlan_id}</span><br>
+              <span class="text-secondary">${item.vlan_name}</span>
+            </td>
+            <td class="text-secondary">${new Date(item.created_at).toLocaleString()}</td>
+            <td class="text-secondary">${new Date(item.expires_at).toLocaleString()}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-warning me-1" onclick="openEditModal('${item.id}')">Edit</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteReg('${item.id}')">Hapus</button>
+            </td>
+          `;
+            tableBody.appendChild(tr);
+          });
+
+          document.getElementById('tableMsg').textContent = `Total data: ${data.total} (data expired akan otomatis dihapus saat refresh)`;
+        } catch (err) {
+          tableBody.innerHTML = "<tr><td colspan='6'>Gagal memuat data.</td></tr>";
+          console.error(err);
+        }
+      }
+
+      async function updateRegistration(id, payload) {
+        const res = await fetch(`${API_BASE}/registrations/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        return { res, data };
+      }
+
+      async function deleteRegistration(id) {
+        const res = await fetch(`${API_BASE}/registrations/${id}`, {
+          method: 'DELETE',
+        });
+        const data = await res.json();
+        return { res, data };
+      }
+
+      window.openEditModal = function (id) {
+        const item = currentRegistrations.find((r) => r.id === id);
+        if (!item) return;
+
+        document.getElementById('edit-id').value = item.id;
+        document.getElementById('edit-name').value = item.name;
+        document.getElementById('edit-nim').value = item.nim;
+        document.getElementById('edit-vlan-name').value = item.vlan_name;
+        document.getElementById('edit-ttl').value = '';
+
+        editModal.show();
+      };
+
+      async function handleEditSubmit(e) {
+        e.preventDefault();
+        const id = document.getElementById('edit-id').value;
+        const payload = {
+          name: document.getElementById('edit-name').value.trim(),
+          nim: document.getElementById('edit-nim').value.trim(),
+          vlan_name: document.getElementById('edit-vlan-name').value.trim(),
+        };
+
+        const ttlVal = document.getElementById('edit-ttl').value.trim();
+        if (ttlVal) {
+          payload.ttl_minutes = ttlVal;
+        }
+
+        const { res, data } = await updateRegistration(id, payload);
+        if (!res.ok) {
+          alert('Gagal update: ' + (data.error || (data.errors && data.errors.join(', '))));
+        } else {
+          editModal.hide();
+          fetchRegistrations();
+        }
+      }
+
+      window.deleteReg = async function (id) {
+        if (!confirm('Yakin ingin menghapus VLAN & datanya?')) return;
+        const { res, data } = await deleteRegistration(id);
+        if (!res.ok) {
+          alert('Gagal delete: ' + (data.error || 'unknown error'));
+        } else {
+          alert('Berhasil menghapus VLAN & data.');
+          fetchRegistrations();
+        }
+      };
+
+      async function showDeviceVlans() {
+        const pre = document.getElementById('deviceVlans');
+        pre.textContent = 'Loading...';
+        try {
+          const res = await fetch(`${API_BASE}/vlans/device`);
+          const data = await res.json();
+          if (!res.ok) {
+            pre.textContent = 'Error: ' + (data.error || 'gagal membaca VLAN dari device');
+          } else {
+            pre.textContent = data.raw_output || '(kosong)';
+          }
+        } catch (err) {
+          console.error(err);
+          pre.textContent = 'Terjadi error koneksi.';
+        }
+      }
+    </script>
+  </body>
+</html>
